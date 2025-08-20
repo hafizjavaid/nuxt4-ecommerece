@@ -2,7 +2,9 @@
 	<div>
 		<NuxtRouteAnnouncer />
 		<UApp>
-			<h1>Welcome to NuxtUI</h1>
+			<NuxtLayout>
+				<NuxtPage />
+			</NuxtLayout>
 		</UApp>
 	</div>
 </template>
