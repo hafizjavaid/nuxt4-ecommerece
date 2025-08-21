@@ -9,35 +9,20 @@
 				</div>
 			</template>
 			<div class="space-y-4">
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-					<UButton
-						color="neutral"
-						variant="outline"
-						icon="i-simple-icons-google"
-						class="justify-center"
-						:loading="false"
-						:disabled="false"
-					>
-						Google
-					</UButton>
-					<UButton
-						color="neutral"
-						variant="outline"
-						icon="i-simple-icons-github"
-						class="justify-center"
-						:loading="false"
-						:disabled="false"
-					>
-						Github
-					</UButton>
-				</div>
-				<USeparator label="Or" />
 				<UForm
-					:schema="schema"
+					:schema="loginSchema"
 					:state="state"
 					class="space-y-4"
 					@submit="onSubmit"
 				>
+					<UAlert
+						v-if="authError"
+						color="error"
+						variant="subtle"
+						:title="authError.statusCode + ''"
+						:description="authError.statusMessage"
+						icon="i-lucide-triangle-alert"
+					/>
 					<UFormField
 						label="Email"
 						name="email"
@@ -71,41 +56,51 @@
 						Sign in
 					</UButton>
 				</UForm>
-				<div class="text-center text-sm">
-					Don't have an account?
-					<UButton
-						variant="link"
-						color="primary"
-						:disabled="false"
-						to="/auth/register"
-						class="-ml-2"
-					>
-						Create Now
-					</UButton>
-				</div>
 			</div>
 		</UCard>
 	</UContainer>
 </template>
 
 <script setup lang="ts">
-import * as z from "zod";
 import type { FormSubmitEvent } from "@nuxt/ui";
+import type { FetchError } from "ofetch";
 
-const schema = z.object({
-	email: z.email("Invalid email address"),
-	password: z.string().min(8, "Password must be at least 8 characters"),
-});
+const { fetch: refreshSession } = useUserSession();
 
-type Schema = z.output<typeof schema>;
-
-const state = reactive<Partial<Schema>>({
+const state = reactive<Partial<LoginSchema>>({
 	email: "",
 	password: "",
 });
 
-async function onSubmit(event: FormSubmitEvent<Schema>) {
-	console.log(event.data);
+const authError = ref<null | AppError>(null);
+const isLoading = ref(false);
+
+async function onSubmit(event: FormSubmitEvent<LoginSchema>) {
+	try {
+		isLoading.value = true;
+		authError.value = null;
+		const data = await $fetch("/api/admin/login", {
+			method: "POST",
+			body: {
+				email: event.data.email,
+				password: event.data.password,
+			},
+		});
+
+		if (data) {
+			await refreshSession();
+			await navigateTo("/");
+		}
+	}
+	catch (e) {
+		const err = e as FetchError;
+		authError.value = getError(err);
+	}
+	finally {
+		isLoading.value = false;
+		state.email = "";
+		state.password = "";
+	}
 }
 </script>
 

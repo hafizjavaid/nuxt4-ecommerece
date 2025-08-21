@@ -3,7 +3,14 @@ export default defineNuxtConfig({
 
 	modules: ["@nuxt/eslint", "@nuxt/ui", "nuxt-auth-utils", "@nuxt/image"],
 	devtools: { enabled: true },
-	css: ["~/assets/css/main.css"],	compatibilityDate: "2025-07-15",
+	css: ["~/assets/css/main.css"],	runtimeConfig: {
+		adminEmail: "",
+		adminPassword: "",
+	},
+	experimental: {
+		typedPages: true,
+	},
+	compatibilityDate: "2025-07-15",
 	eslint: {
 		config: {
 			stylistic: {
