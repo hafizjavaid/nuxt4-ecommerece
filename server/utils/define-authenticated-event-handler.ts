@@ -1,0 +1,24 @@
+import type { H3Event, H3EventContext } from "h3";
+
+type AuthenticatedEvent = H3Event & {
+	context: H3EventContext & {
+		user: {
+			id: string;
+			email: string;
+			role: "USER" | "ADMIN";
+			name: string;
+		};
+	};
+};
+
+export default function defineAuthenticatedEventHandler<T>(handler: (event: AuthenticatedEvent) => T) {
+	return defineEventHandler(async (event) => {
+		if (!event.context.user) {
+			return sendError(event, createError({
+				statusCode: 401,
+				statusMessage: "Unauthorized",
+			}));
+		}
+		return handler(event as AuthenticatedEvent);
+	});
+}
