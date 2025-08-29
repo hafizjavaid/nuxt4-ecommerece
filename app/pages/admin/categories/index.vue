@@ -2,10 +2,14 @@
 	<u-container class="my-4">
 		<div class="flex items-center justify-between">
 			<Heading title="Categories" description="Manage Categories" />
-			<u-button icon="lucide:plus" label="Add New" />
+			<u-button icon="lucide:plus" label="Add New" @click="toggleModalState(true)" />
 		</div>
-		<div class="">
+		<div class="flex-1 border border-accented w-full mt-4">
+			<div class="flex px-4 py-3.5 border-b border-accented">
+				<UInput v-model="globalFilter" class="max-w-sm" placeholder="Filter..." />
+			</div>
 			<UTable
+				v-model:global-filter="globalFilter"
 				:data="data"
 				:columns="columns"
 				:loading="status === 'pending'"
@@ -13,6 +17,7 @@
 			/>
 		</div>
 	</u-container>
+	<CategoriesModal />
 </template>
 
 <script setup lang="ts">
@@ -25,6 +30,8 @@ definePageMeta({
 	layout: "admin",
 });
 
+const { toggleModalState, categoryIdQuery } = useCategoriesModal();
+
 const UButton = resolveComponent("UButton");
 const UDropdownMenu = resolveComponent("UDropdownMenu");
 
@@ -36,11 +43,9 @@ const { data, status } = await useFetch<Category[]>("/api/admin/categories", {
 	lazy: true,
 });
 
+const globalFilter = ref("");
+
 const columns: TableColumn<Category>[] = [
-	// {
-	// 	accessorKey: "id",
-	// 	header: "ID",
-	// },
 	{
 		accessorKey: "name",
 		header: "Name",
@@ -85,8 +90,10 @@ function getRowItems(row: Row<Category>) {
 		{
 			label: "Edit",
 			onSelect() {
-				console.log(row.original.id);
+				categoryIdQuery.value = row.original.id + "";
+				toggleModalState(true);
 			},
+
 			icon: "i-lucide-pencil",
 		},
 		{
