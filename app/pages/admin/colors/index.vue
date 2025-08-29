@@ -12,7 +12,7 @@
 				v-model:global-filter="globalFilter"
 				:data="data"
 				:columns="columns"
-				:loading="status === 'pending'"
+				:loading="isLoading"
 				class="flex-1"
 			/>
 		</div>
@@ -26,6 +26,7 @@ import type { Color } from "@prisma/client";
 import type { TableColumn } from "@nuxt/ui";
 import type { Row } from "@tanstack/vue-table";
 import ColorCell from "~/components/colors/color-cell.vue";
+import AlertModal from "~/components/alert-modal.vue";
 
 definePageMeta({
 	layout: "admin",
@@ -95,6 +96,12 @@ const columns: TableColumn<Color>[] = [
 	},
 ];
 
+const overlay = useOverlay();
+const modal = overlay.create(AlertModal);
+const isDeleting = ref(false);
+const isLoading = computed(() => status.value === "pending" || isDeleting.value ? true : false);
+const { showToast, handleErrorToast } = useMessage();
+
 function getRowItems(row: Row<Color>) {
 	return [
 		{
@@ -113,8 +120,27 @@ function getRowItems(row: Row<Color>) {
 			label: "Delete",
 			color: "error",
 			icon: "i-lucide-trash",
-			onSelect() {
-				console.log(row.original.id);
+			async onSelect() {
+				const instance = modal.open();
+				const shouldDelete = await instance.result;
+				if (shouldDelete) {
+					try {
+						isDeleting.value = true;
+						await $fetch(`/api/admin/colors/${row.original.id}`, {
+							method: "DELETE",
+						});
+						refreshNuxtData("colors");
+						showToast({
+							title: "Color Deleted",
+						});
+					}
+					catch (e) {
+						handleErrorToast(e);
+					}
+					finally {
+						isDeleting.value = false;
+					}
+				}
 			},
 		},
 	];

@@ -1,4 +1,5 @@
 import type { ToastProps } from "@nuxt/ui";
+import type { FetchError } from "ofetch";
 
 export default () => {
 	const toast = useToast();
@@ -12,9 +13,21 @@ export default () => {
 		});
 	}
 
+	function handleErrorToast(e: any) {
+		const err = e as FetchError;
+		const error = getError(err);
+
+		showToast({
+			title: error.statusCode + "",
+			description: error.statusMessage,
+			icon: "lucide:circle-alert",
+		});
+	}
+
 	return {
 
 		showToast,
+		handleErrorToast,
 
 	};
 };
