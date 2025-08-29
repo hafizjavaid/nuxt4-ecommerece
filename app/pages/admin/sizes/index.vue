@@ -1,5 +1,5 @@
 <template>
-	<u-container class="my-4">
+	<div>
 		<div class="flex items-center justify-between">
 			<Heading title="Sizes" description="Manage Sizes" />
 			<u-button icon="lucide:plus" label="Add New" @click="toggleModalState(true)" />
@@ -16,7 +16,7 @@
 				class="flex-1"
 			/>
 		</div>
-	</u-container>
+	</div>
 	<SizesModal />
 </template>
 

@@ -1,7 +1,7 @@
 <template>
 	<div class="flex items-center justify-between">
 		<div>
-			<h2 class="text-3xl font-bold tracking-tight">
+			<h2 class="text-2xl font-bold tracking-tight">
 				{{ title }}
 			</h2>
 			<p class="text-sm text-muted">
