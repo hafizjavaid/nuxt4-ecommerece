@@ -24,10 +24,13 @@ export default () => {
 		});
 	}
 
-	return {
+	function handleSuccessMessage(option: ToastProps) {
+		showToast(option);
+	}
 
+	return {
 		showToast,
 		handleErrorToast,
-
+		handleSuccessMessage,
 	};
 };

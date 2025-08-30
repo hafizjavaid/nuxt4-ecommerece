@@ -9,9 +9,16 @@ export default defineNuxtConfig({
 		"@vueuse/nuxt",
 	],
 	devtools: { enabled: true },
-	css: ["~/assets/css/main.css"],	runtimeConfig: {
+	css: ["~/assets/css/main.css"],
+	runtimeConfig: {
 		adminEmail: "",
 		adminPassword: "",
+		cloudinaryCloudName: "",
+		cloudinaryApiKey: "",
+		cloudinaryApiSecret: "",
+		public: {
+			cloudinaryUploadPreset: "",
+		},
 	},
 	experimental: {
 		typedPages: true,
