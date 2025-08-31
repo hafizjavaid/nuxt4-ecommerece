@@ -1,7 +1,7 @@
 <template>
 	<div>
 		<div class="flex items-center justify-between">
-			<Heading title="Sizes" description="Manage Sizes" />
+			<Heading title="Products" description="Manage Products" />
 			<u-button icon="lucide:plus" label="Add New" @click="toggleModalState(true)" />
 		</div>
 		<div class="flex-1 border border-accented w-full mt-4">
@@ -17,12 +17,12 @@
 			/>
 		</div>
 	</div>
-	<SizesModal />
+	<ProductsModal />
 </template>
 
 <script setup lang="ts">
 import { resolveComponent } from "vue";
-import type { Size } from "@prisma/client";
+import type { Product } from "@prisma/client";
 import type { TableColumn } from "@nuxt/ui";
 import type { Row } from "@tanstack/vue-table";
 import AlertModal from "~/components/alert-modal.vue";
@@ -31,13 +31,13 @@ definePageMeta({
 	layout: "admin",
 });
 
-const { toggleModalState, sizeIdQuery } = useSizesModal();
+const { toggleModalState, productIdQuery } = useProductsModal();
 
 const UButton = resolveComponent("UButton");
 const UDropdownMenu = resolveComponent("UDropdownMenu");
 
-const { data, status } = await useFetch<Size[]>("/api/admin/sizes", {
-	key: "sizes",
+const { data, status } = await useFetch<Product[]>("/api/admin/products", {
+	key: "products",
 	transform: (data) => {
 		return data ? data : [];
 	},
@@ -46,14 +46,10 @@ const { data, status } = await useFetch<Size[]>("/api/admin/sizes", {
 
 const globalFilter = ref("");
 
-const columns: TableColumn<Size>[] = [
+const columns: TableColumn<Product>[] = [
 	{
 		accessorKey: "name",
 		header: "Name",
-	},
-	{
-		accessorKey: "value",
-		header: "Value",
 	},
 	{
 		accessorKey: "createdAt",
@@ -95,12 +91,12 @@ const modal = overlay.create(AlertModal);
 const isDeleting = ref(false);
 const isLoading = computed(() => status.value === "pending" || isDeleting.value ? true : false);
 const { showToast, handleErrorToast } = useMessage();
-function getRowItems(row: Row<Size>) {
+function getRowItems(row: Row<Product>) {
 	return [
 		{
 			label: "Edit",
 			onSelect() {
-				sizeIdQuery.value = row.original.id + "";
+				productIdQuery.value = row.original.id + "";
 				toggleModalState(true);
 			},
 
@@ -119,12 +115,12 @@ function getRowItems(row: Row<Size>) {
 				if (shouldDelete) {
 					try {
 						isDeleting.value = true;
-						await $fetch(`/api/admin/sizes/${row.original.id}`, {
+						await $fetch(`/api/admin/products/${row.original.id}`, {
 							method: "DELETE",
 						});
-						refreshNuxtData("sizes");
+						refreshNuxtData("products");
 						showToast({
-							title: "Size Deleted",
+							title: "Product Deleted",
 						});
 					}
 					catch (e) {

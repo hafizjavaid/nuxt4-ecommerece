@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { createReusableTemplate, useMediaQuery } from "@vueuse/core";
-import type { Product } from "@prisma/client";
+import type { Product, Size, Color, Category } from "@prisma/client";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import type { FetchError } from "ofetch";
 import type { ProductSchema } from "~~/shared/utils/product-schema";
@@ -21,11 +21,11 @@ const actionLabel = computed(() => (isEditing.value ? "Save Changes" : "Create P
 const toastMessage = computed(() => (isEditing.value ? "Product Updated" : "Product Added"));
 
 const state = reactive<Partial<ProductSchema>>({
-	name: "",
-	price: 0,
-	categoryId: "",
-	sizeId: "",
-	colorId: "",
+	name: "Product 1",
+	price: 15,
+	categoryId: "cmenqnagm0001jrfmouov1lb8",
+	sizeId: "cmew7iqsq0000gyeemydj3ggn",
+	colorId: "cmewv4srb0000k4fmk7kkznti",
 	images: [],
 	isFeatured: false,
 	isArchived: false,
@@ -56,6 +56,27 @@ async function onSubmit(event: FormSubmitEvent<ProductSchema>) {
 	try {
 		isSubmitting.value = true;
 		console.log(event.data);
+
+		const formData = new FormData();
+
+		event.data.images.forEach((image) => {
+			if (image instanceof File) {
+				formData.append("images", image);
+			}
+		});
+
+		// @ts-expect-error: We know it's fine to pass number
+		formData.append("price", event.data.price);
+		formData.append("categoryId", event.data.categoryId);
+		formData.append("sizeId", event.data.sizeId);
+		formData.append("colorId", event.data.colorId);
+		formData.append("name", event.data.name);
+		// formData.append("colorId", event.data.colorId);
+
+		await $fetch(`/api/admin/products`, {
+			method: "POST",
+			body: formData,
+		});
 		// if (isEditing.value && productIdQuery.value) {
 		// 	await $fetch(`/api/admin/products/${productIdQuery.value}`, {
 		// 		method: "PATCH",
@@ -89,29 +110,31 @@ async function onSubmit(event: FormSubmitEvent<ProductSchema>) {
 	}
 }
 
-const isLoading = computed(() => sizeStatus.value === "pending" || categoriesStatus.value === "pending" || colorsStatus.value === "pending" || isSubmitting.value ? true : false);
-
-const { data: products, status: sizeStatus } = await useFetch<Product[]>("/api/admin/products", {
-	key: "products",
+const { data: sizes, status: sizeStatus } = await useFetch<Size[]>("/api/admin/sizes", {
+	// key: "sizes",
 	transform: (data) => {
 		return data ? data : [];
 	},
 	lazy: true,
 });
-const { data: categories, status: categoriesStatus } = await useFetch<Product[]>("/api/admin/categories", {
+const { data: categories, status: categoriesStatus } = await useFetch<Category[]>("/api/admin/categories", {
 	key: "categories",
 	transform: (data) => {
 		return data ? data : [];
 	},
 	lazy: true,
 });
-const { data: colors, status: colorsStatus } = await useFetch<Product[]>("/api/admin/colors", {
+const { data: colors, status: colorsStatus } = await useFetch<Color[]>("/api/admin/colors", {
 	key: "colors",
 	transform: (data) => {
 		return data ? data : [];
 	},
 	lazy: true,
 });
+
+const isLoading = computed(() => sizeStatus.value === "pending" || categoriesStatus.value === "pending" || colorsStatus.value === "pending" || isSubmitting.value ? true : false);
+
+const selectedColorCode = computed(() => colors.value?.find(color => color.id === state.colorId)?.value);
 </script>
 
 <template>
@@ -134,7 +157,7 @@ const { data: colors, status: colorsStatus } = await useFetch<Product[]>("/api/a
 				<UInput
 					v-model="state.name"
 					class="w-full"
-					placeholder="e.g. Large"
+					placeholder="e.g. Product 1"
 					required
 				/>
 			</UFormField>
@@ -168,11 +191,14 @@ const { data: colors, status: colorsStatus } = await useFetch<Product[]>("/api/a
 						placeholder: 'Filter...',
 						icon: 'i-lucide-search',
 					}"
+					icon="i-lucide-user"
+					placeholder="Select category"
+					:ui="{ base: ['min-h-8'] }"
 				/>
 			</UFormField>
 			<UFormField
 				class="w-full"
-				label="Product Colors"
+				label="Product Color"
 				name="colorId"
 				required
 			>
@@ -188,21 +214,22 @@ const { data: colors, status: colorsStatus } = await useFetch<Product[]>("/api/a
 						placeholder: 'Filter...',
 						icon: 'i-lucide-search',
 					}"
+					:ui="{ value: 'ml-1', base: ['min-h-8'] }"
 				>
-					<template #leading="{ modelValue }">
-						<div>{{ modelValue }}</div>
+					<template v-if="selectedColorCode" #leading>
+						<div class="h-4 w-4 rounded-full border border-transparent" :style="`background-color: ${selectedColorCode}`" />
 					</template>
 				</USelectMenu>
 			</UFormField>
 			<UFormField
 				class="w-full"
-				label="Product Product"
+				label="Product Size"
 				name="sizeId"
 				required
 			>
 				<USelectMenu
 					v-model="state.sizeId"
-					:items="products"
+					:items="sizes"
 					:loading="sizeStatus == 'pending'"
 					value-key="id"
 					class="w-full"
@@ -212,6 +239,21 @@ const { data: colors, status: colorsStatus } = await useFetch<Product[]>("/api/a
 						placeholder: 'Filter...',
 						icon: 'i-lucide-search',
 					}"
+					:ui="{ base: ['min-h-8'] }"
+				/>
+			</UFormField>
+			<UFormField
+				class="w-full"
+				label="Product Images"
+				name="images"
+				required
+				description="JPG, GIF or PNG. 2MB Max."
+			>
+				<UFileUpload
+					v-model="state.images"
+					multiple
+					accept="image/*"
+					class="min-h-48"
 				/>
 			</UFormField>
 			<UButton

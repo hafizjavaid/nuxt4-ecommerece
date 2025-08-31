@@ -1,8 +1,7 @@
 import { z } from "zod";
+import { zfd } from "zod-form-data";
 
-const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
-const MIN_DIMENSIONS = { width: 200, height: 200 };
-const MAX_DIMENSIONS = { width: 4096, height: 4096 };
+const MAX_FILE_SIZE = 2 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const formatBytes = (bytes: number, decimals = 2) => {
@@ -23,25 +22,7 @@ const imageFileSchema = z
 	})
 	.refine(file => ACCEPTED_IMAGE_TYPES.includes(file.type), {
 		message: "Please upload a valid image file (JPEG, PNG, or WebP).",
-	})
-	.refine(
-		file =>
-			new Promise((resolve) => {
-				const reader = new FileReader();
-				reader.onload = (e) => {
-					const img = new Image();
-					img.onload = () => {
-						const meetsDimensions = img.width >= MIN_DIMENSIONS.width && img.height >= MIN_DIMENSIONS.height && img.width <= MAX_DIMENSIONS.width && img.height <= MAX_DIMENSIONS.height;
-						resolve(meetsDimensions);
-					};
-					img.src = e.target?.result as string;
-				};
-				reader.readAsDataURL(file);
-			}),
-		{
-			message: `The image dimensions are invalid. Please upload an image between ${MIN_DIMENSIONS.width}x${MIN_DIMENSIONS.height} and ${MAX_DIMENSIONS.width}x${MAX_DIMENSIONS.height} pixels.`,
-		},
-	);
+	});
 
 export const productSchema = z.object({
 	name: z.string().min(1, { message: "Product name is required" }),
@@ -54,6 +35,30 @@ export const productSchema = z.object({
 	images: z.array(imageFileSchema).min(1, {
 		error: "Please upload at least one image",
 	}),
+});
+
+const serverImageFileSchema = z
+	.instanceof(File, { message: "Please select an image file." })
+	.refine(f => f.size <= MAX_FILE_SIZE, {
+		message: `The image is too large. Please choose an image smaller than ${Math.round(MAX_FILE_SIZE / 1024 / 1024)} MB.`,
+	})
+	.refine(f => ACCEPTED_IMAGE_TYPES.includes((f as any).type as any), {
+		message: "Please upload a valid image file (JPEG, PNG, or WebP).",
+	});
+
+export const productFormSchema = zfd.formData({
+	name: zfd.text(z.string().min(1, { message: "Product name is required" })),
+	price: zfd.numeric(z.number().min(13, { message: "Product price is required" })),
+	categoryId: zfd.text(z.string().min(1, { message: "Product Category is required" })),
+	colorId: zfd.text(z.string().min(1, { message: "Product Color is required" })),
+	sizeId: zfd.text(z.string().min(1, { message: "Product Size is required" })),
+
+	isFeatured: zfd.checkbox({ trueValue: "true" }).optional(),
+	isArchived: zfd.checkbox({ trueValue: "true" }).optional(),
+
+	images: zfd
+		.repeatableOfType(zfd.file(serverImageFileSchema))
+		.refine(arr => arr.length >= 1, { message: "Please upload at least one image" }),
 });
 
 export type ProductSchema = z.output<typeof productSchema>;
