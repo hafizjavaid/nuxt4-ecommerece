@@ -4,7 +4,7 @@
 			<h2 class="text-2xl font-bold tracking-tight">
 				{{ title }}
 			</h2>
-			<p class="text-sm text-muted">
+			<p v-if="description" class="text-sm text-muted">
 				{{ description }}
 			</p>
 		</div>
@@ -15,7 +15,7 @@
 <script setup lang="ts">
 interface HeadingProps {
 	title: string;
-	description: string;
+	description?: string;
 }
 
 defineProps<HeadingProps>();
