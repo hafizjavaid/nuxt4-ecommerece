@@ -80,7 +80,12 @@ async function onSubmit(event: FormSubmitEvent<SizeSchema>) {
 
 <template>
 	<DefineFormTemplate>
-		<UForm :state="state" class="space-y-4" @submit.prevent="onSubmit">
+		<UForm
+			:schema="sizeSchema"
+			:state="state"
+			class="space-y-4"
+			@submit.prevent="onSubmit"
+		>
 			<UAlert
 				v-if="submitError"
 				color="error"

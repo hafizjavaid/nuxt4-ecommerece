@@ -3,5 +3,11 @@ export default defineEventHandler(async () => {
 		orderBy: {
 			createdAt: "desc",
 		},
+		include: {
+			images: true,
+			category: true,
+			color: true,
+			size: true,
+		},
 	});
 });

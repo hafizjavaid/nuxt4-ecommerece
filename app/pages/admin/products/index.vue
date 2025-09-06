@@ -22,7 +22,6 @@
 
 <script setup lang="ts">
 import { resolveComponent } from "vue";
-import type { Product } from "@prisma/client";
 import type { TableColumn } from "@nuxt/ui";
 import type { Row } from "@tanstack/vue-table";
 import AlertModal from "~/components/alert-modal.vue";
@@ -36,7 +35,7 @@ const { toggleModalState, productIdQuery } = useProductsModal();
 const UButton = resolveComponent("UButton");
 const UDropdownMenu = resolveComponent("UDropdownMenu");
 
-const { data, status } = await useFetch<Product[]>("/api/admin/products", {
+const { data, status } = await useFetch<CompleteProdcut[]>("/api/admin/products", {
 	key: "products",
 	transform: (data) => {
 		return data ? data : [];
@@ -46,7 +45,7 @@ const { data, status } = await useFetch<Product[]>("/api/admin/products", {
 
 const globalFilter = ref("");
 
-const columns: TableColumn<Product>[] = [
+const columns: TableColumn<CompleteProdcut>[] = [
 	{
 		accessorKey: "name",
 		header: "Name",
@@ -91,7 +90,7 @@ const modal = overlay.create(AlertModal);
 const isDeleting = ref(false);
 const isLoading = computed(() => status.value === "pending" || isDeleting.value ? true : false);
 const { showToast, handleErrorToast } = useMessage();
-function getRowItems(row: Row<Product>) {
+function getRowItems(row: Row<CompleteProdcut>) {
 	return [
 		{
 			label: "Edit",

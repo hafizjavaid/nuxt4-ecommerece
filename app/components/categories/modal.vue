@@ -76,7 +76,12 @@ async function onSubmit(event: FormSubmitEvent<CategorySchema>) {
 
 <template>
 	<DefineFormTemplate>
-		<UForm :state="state" class="space-y-4" @submit.prevent="onSubmit">
+		<UForm
+			:schema="categorySchema"
+			:state="state"
+			class="space-y-4"
+			@submit.prevent="onSubmit"
+		>
 			<UAlert
 				v-if="submitError"
 				color="error"

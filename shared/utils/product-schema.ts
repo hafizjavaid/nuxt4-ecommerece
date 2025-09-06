@@ -24,7 +24,7 @@ const imageFileSchema = z
 		message: "Please upload a valid image file (JPEG, PNG, or WebP).",
 	});
 
-export const productSchema = z.object({
+const baseFieldsForProductSchema = {
 	name: z.string().min(1, { message: "Product name is required" }),
 	price: z.coerce.number().min(1, { message: "Product price is required" }),
 	categoryId: z.string().min(1, { message: "Product Category is required" }),
@@ -32,10 +32,18 @@ export const productSchema = z.object({
 	sizeId: z.string().min(1, { message: "Product Size is required" }),
 	isFeatured: z.boolean().default(false).optional(),
 	isArchived: z.boolean().default(false).optional(),
-	images: z.array(imageFileSchema).min(1, {
-		error: "Please upload at least one image",
-	}),
-});
+};
+
+export const productSchema = (mode: "create" | "update" = "create") => {
+	const images = mode === "create"
+		? z.array(imageFileSchema).min(1, { message: "Please upload at least one image" })
+		: z.array(imageFileSchema).optional();
+
+	return z.object({
+		...baseFieldsForProductSchema,
+		images,
+	});
+};
 
 const serverImageFileSchema = z
 	.instanceof(File, { message: "Please select an image file." })
@@ -46,19 +54,33 @@ const serverImageFileSchema = z
 		message: "Please upload a valid image file (JPEG, PNG, or WebP).",
 	});
 
-export const productFormSchema = zfd.formData({
+export const baseFieldsForProductFormSchema = {
 	name: zfd.text(z.string().min(1, { message: "Product name is required" })),
 	price: zfd.numeric(z.number().min(13, { message: "Product price is required" })),
 	categoryId: zfd.text(z.string().min(1, { message: "Product Category is required" })),
 	colorId: zfd.text(z.string().min(1, { message: "Product Color is required" })),
 	sizeId: zfd.text(z.string().min(1, { message: "Product Size is required" })),
+	isFeatured: zfd.checkbox({ trueValue: "true" }).default(false).optional(),
+	isArchived: zfd.checkbox({ trueValue: "true" }).default(false).optional(),
+};
 
-	isFeatured: zfd.checkbox({ trueValue: "true" }).optional(),
-	isArchived: zfd.checkbox({ trueValue: "true" }).optional(),
+export const productFormSchema = (mode: "create" | "update" = "create") => {
+	const imagesControl = zfd.repeatableOfType(zfd.file(serverImageFileSchema));
 
-	images: zfd
-		.repeatableOfType(zfd.file(serverImageFileSchema))
-		.refine(arr => arr.length >= 1, { message: "Please upload at least one image" }),
-});
+	return zfd.formData({
+		name: zfd.text(baseFieldsForProductSchema.name),
+		price: zfd.numeric(z.number().min(13, { message: "Product price is required" })),
+		categoryId: zfd.text(baseFieldsForProductSchema.categoryId),
+		colorId: zfd.text(baseFieldsForProductSchema.colorId),
+		sizeId: zfd.text(baseFieldsForProductSchema.sizeId),
+		isFeatured: zfd.checkbox({ trueValue: "true" }).optional(),
+		isArchived: zfd.checkbox({ trueValue: "true" }).optional(),
+		images: mode === "create"
+			? imagesControl.refine(a => a.length >= 1, {
+					message: "Please upload at least one image",
+				})
+			: imagesControl.optional(),
+	});
+};
 
-export type ProductSchema = z.output<typeof productSchema>;
+export type ProductSchema = z.infer<ReturnType<typeof productSchema>>; ;

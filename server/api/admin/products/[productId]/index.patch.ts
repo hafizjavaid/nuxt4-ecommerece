@@ -1,15 +1,16 @@
 import type { ZodError } from "zod";
 import { z } from "zod";
+import type { UploadApiResponse } from "cloudinary";
+import { uploadImagesToCloudinary } from "~~/server/utils/cloudinary";
 
 const productParams = z.object({
 	productId: z.string(),
 });
 
 export default defineAuthenticatedEventHandler(async (event) => {
-	// parse: throws an exception if invalid
-	// safeParse: returns an object with { success, data, error }
+	const formData = await readFormData(event);
 	const { success, data, error } = await getValidatedRouterParams(event, productParams.safeParse);
-	const { success: productSuccess, data: productData, error: productError } = await readValidatedBody(event, productSchema.safeParse);
+	const { success: productSuccess, data: productData, error: productError } = productFormSchema("update").safeParse(formData);
 
 	if (!success) {
 		return sendZodError(event, error as unknown as ZodError);
@@ -21,6 +22,9 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		where: {
 			id: data.productId,
 		},
+		select: {
+			id: true,
+		},
 	});
 
 	if (!product) {
@@ -29,12 +33,38 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			statusMessage: "Product Not Found",
 		});
 	}
-	return await db.product.update({
+
+	let cloudinaryImages: UploadApiResponse[] = [];
+
+	if (productData.images) {
+		cloudinaryImages =	await uploadImagesToCloudinary(productData.images);
+	}
+
+	const updatedProduct = await db.product.update({
 		where: {
 			id: data.productId,
 		},
 		data: {
 			name: productData.name,
+			price: productData.price,
+			categoryId: productData.categoryId,
+			colorId: productData.colorId,
+			sizeId: productData.sizeId,
+			isFeatured: productData.isFeatured,
+			isArchived: productData.isArchived,
+			images: {
+				createMany: {
+					data: [
+						...cloudinaryImages.map((img) => {
+							return {
+								url: img.secure_url,
+							};
+						}),
+					],
+				},
+			},
+
 		},
 	});
+	return updatedProduct;
 });

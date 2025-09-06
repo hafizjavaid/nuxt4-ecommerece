@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { createReusableTemplate, useMediaQuery } from "@vueuse/core";
-import type { Product, Size, Color, Category } from "@prisma/client";
+import type { Size, Color, Category, Image } from "@prisma/client";
 import type { FormSubmitEvent } from "@nuxt/ui";
 import type { FetchError } from "ofetch";
 import type { ProductSchema } from "~~/shared/utils/product-schema";
@@ -34,19 +34,28 @@ const state = reactive<Partial<ProductSchema>>({
 const nuxtApp = useNuxtApp();
 
 const currentProduct = computed(() => {
-	const allProducts: Product[] | undefined = nuxtApp.payload.data["products"] || nuxtApp.static.data["products"];
+	const allProducts: CompleteProdcut[] | undefined = nuxtApp.payload.data["products"] || nuxtApp.static.data["products"];
 	return allProducts ? allProducts.find(product => product.id === productIdQuery.value) : undefined;
 });
+
+const productImages = ref<Image[]>([]);
 
 watch(currentProduct, (newProduct) => {
 	if (newProduct) {
 		state.name = newProduct.name;
-		// state.value = newProduct.value;
+		state.price = newProduct.price;
+		state.categoryId = newProduct.categoryId;
+		state.sizeId = newProduct.sizeId;
+		state.colorId = newProduct.colorId;
+		state.isFeatured = newProduct.isFeatured;
+		state.isArchived = newProduct.isArchived;
+		productImages.value = [...newProduct.images];
 	}
 	else {
 		state.name = "";
-		// state.value = "";
+		// TODO: Default values here
 	}
+	submitError.value = null;
 });
 
 const submitError = ref<null | AppError>(null);
@@ -55,51 +64,41 @@ const isSubmitting = ref(false);
 async function onSubmit(event: FormSubmitEvent<ProductSchema>) {
 	try {
 		isSubmitting.value = true;
-		console.log(event.data);
-
 		const formData = new FormData();
-
-		event.data.images.forEach((image) => {
+		event.data.images?.forEach((image) => {
 			if (image instanceof File) {
 				formData.append("images", image);
 			}
 		});
-
 		// @ts-expect-error: We know it's fine to pass number
 		formData.append("price", event.data.price);
 		formData.append("categoryId", event.data.categoryId);
 		formData.append("sizeId", event.data.sizeId);
 		formData.append("colorId", event.data.colorId);
 		formData.append("name", event.data.name);
-		// formData.append("colorId", event.data.colorId);
 
-		await $fetch(`/api/admin/products`, {
-			method: "POST",
-			body: formData,
-		});
-		// if (isEditing.value && productIdQuery.value) {
-		// 	await $fetch(`/api/admin/products/${productIdQuery.value}`, {
-		// 		method: "PATCH",
-		// 		body: {
-		// 			name: event.data.name,
-		// 			value: event.data.value,
-		// 		},
-		// 	});
-		// }
-		// else {
-		// 	await $fetch(`/api/admin/products`, {
-		// 		method: "POST",
-		// 		body: {
-		// 			name: event.data.name,
-		// 			value: event.data.value,
-		// 		},
-		// 	});
-		// }
+		if (event.data.isFeatured) formData.append("isFeatured", "true");
+		if (event.data.isArchived) formData.append("isArchived", "true");
+
+		if (isEditing.value && productIdQuery.value) {
+			await $fetch(`/api/admin/products/${productIdQuery.value}`, {
+				method: "PATCH",
+				body: formData,
+			});
+		}
+		else {
+			await $fetch(`/api/admin/products`, {
+				method: "POST",
+				body: formData,
+			});
+		}
 		await refreshNuxtData("products");
 		showToast({
 			title: toastMessage.value,
 		});
 		toggleModalState(false);
+
+		state.images = [];
 	}
 	catch (e) {
 		const err = e as FetchError;
@@ -135,11 +134,35 @@ const { data: colors, status: colorsStatus } = await useFetch<Color[]>("/api/adm
 const isLoading = computed(() => sizeStatus.value === "pending" || categoriesStatus.value === "pending" || colorsStatus.value === "pending" || isSubmitting.value ? true : false);
 
 const selectedColorCode = computed(() => colors.value?.find(color => color.id === state.colorId)?.value);
+
+const deleteProductImage = async (imageId: string) => {
+	try {
+		isSubmitting.value = true;
+
+		await $fetch(`/api/admin/products/${currentProduct.value?.id}/images/${imageId}`, {
+			method: "DELETE",
+		});
+
+		productImages.value = productImages.value.filter(productImage => productImage.id != imageId);
+	}
+	catch (e) {
+		const err = e as FetchError;
+		submitError.value = getError(err);
+	}
+	finally {
+		isSubmitting.value = false;
+	}
+};
 </script>
 
 <template>
 	<DefineFormTemplate>
-		<UForm :state="state" class="space-y-4" @submit.prevent="onSubmit">
+		<UForm
+			:schema="productSchema(isEditing ? 'update' : 'create')"
+			:state="state"
+			class="space-y-4"
+			@submit.prevent="onSubmit"
+		>
 			<UAlert
 				v-if="submitError"
 				color="error"
@@ -242,11 +265,62 @@ const selectedColorCode = computed(() => colors.value?.find(color => color.id ==
 					:ui="{ base: ['min-h-8'] }"
 				/>
 			</UFormField>
+
+			<template v-if="productImages.length">
+				<UFormField
+					class="w-full"
+					label="Existing Images"
+					description="You can delete any existing image"
+				>
+					<div class="grid grid-cols-2 gap-2 mt-4">
+						<UCard
+							v-for="(image, index) in productImages"
+							:key="image.id"
+							:ui="{
+								header: 'p-4 sm:p-4',
+								body: 'p-4 sm:p-4',
+							}"
+						>
+							<template #header>
+								<div class="flex justify-between items-center">
+									<div class="truncate w-28">
+										Image {{ index + 1 }}
+									</div>
+									<div class="flex gap-x-1">
+										<UButton
+											icon="i-lucide-trash"
+											size="md"
+											color="error"
+											variant="solid"
+											:disabled="productImages.length <= 1"
+											@click.stop="deleteProductImage(image.id)"
+										/>
+									</div>
+								</div>
+							</template>
+							<USkeleton
+								v-if="!image.url"
+								class="h-[150px] w-[200px]"
+							/>
+
+							<NuxtImg
+								fit="cover"
+								:src="image.url"
+								width="200"
+								height="150"
+
+								:alt="image.id"
+							/>
+						</UCard>
+					</div>
+				</UFormField>
+			</template>
+
 			<UFormField
 				class="w-full"
 				label="Product Images"
 				name="images"
-				required
+				:required="!isEditing"
 				description="JPG, GIF or PNG. 2MB Max."
 			>
 				<UFileUpload
@@ -273,6 +347,7 @@ const selectedColorCode = computed(() => colors.value?.find(color => color.id ==
 		@update:open="v => { if (!v) toggleModalState(false) }"
 	>
 		<template #body>
+			<!-- <pre>{{ currentProduct }}</pre> -->
 			<ReuseFormTemplate />
 		</template>
 	</UModal>
