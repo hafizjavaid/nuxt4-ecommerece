@@ -1,4 +1,30 @@
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+	const query = getQuery(event);
+
+	const categoryId = query.categoryId;
+	const colorId = query.colorId;
+	const sizeId = query.sizeId;
+	const isFeatured = query.isFeatured;
+	const isArchived = query.isArchived;
+
+	const queryParam: any = {};
+
+	if (categoryId) {
+		queryParam.categoryId = categoryId;
+	}
+	if (colorId) {
+		queryParam.colorId = colorId;
+	}
+	if (sizeId) {
+		queryParam.sizeId = sizeId;
+	}
+	if (isFeatured) {
+		queryParam.isFeatured = !!isFeatured;
+	}
+	if (isArchived) {
+		queryParam.isArchived = isArchived;
+	}
+
 	return await db.product.findMany({
 		orderBy: {
 			createdAt: "desc",
@@ -9,5 +35,6 @@ export default defineEventHandler(async () => {
 			color: true,
 			size: true,
 		},
+		where: queryParam,
 	});
 });
