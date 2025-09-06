@@ -21,11 +21,11 @@ const actionLabel = computed(() => (isEditing.value ? "Save Changes" : "Create P
 const toastMessage = computed(() => (isEditing.value ? "Product Updated" : "Product Added"));
 
 const state = reactive<Partial<ProductSchema>>({
-	name: "Product 1",
-	price: 15,
-	categoryId: "cmenqnagm0001jrfmouov1lb8",
-	sizeId: "cmew7iqsq0000gyeemydj3ggn",
-	colorId: "cmewv4srb0000k4fmk7kkznti",
+	name: "",
+	price: 0,
+	categoryId: "",
+	sizeId: "",
+	colorId: "",
 	images: [],
 	isFeatured: false,
 	isArchived: false,
@@ -53,7 +53,14 @@ watch(currentProduct, (newProduct) => {
 	}
 	else {
 		state.name = "";
-		// TODO: Default values here
+		state.price = 0;
+		state.categoryId = "";
+		state.colorId = "";
+		state.sizeId = "";
+		state.isArchived = false;
+		state.isFeatured = false;
+		state.images = [];
+		productImages.value = [];
 	}
 	submitError.value = null;
 });
@@ -347,7 +354,6 @@ const deleteProductImage = async (imageId: string) => {
 		@update:open="v => { if (!v) toggleModalState(false) }"
 	>
 		<template #body>
-			<!-- <pre>{{ currentProduct }}</pre> -->
 			<ReuseFormTemplate />
 		</template>
 	</UModal>

@@ -1,5 +1,6 @@
 import type { ZodError } from "zod";
 import { z } from "zod";
+import { deleteResourceFromCloudinary, getResourceName } from "~~/server/utils/cloudinary";
 
 const productParams = z.object({
 	productId: z.string(),
@@ -16,6 +17,10 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		where: {
 			id: data.productId,
 		},
+		select: {
+			images: true,
+			id: true,
+		},
 	});
 
 	if (!product) {
@@ -23,6 +28,13 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			statusCode: 404,
 			statusMessage: "Product Not Found",
 		});
+	}
+
+	for (const image of product.images) {
+		const name = getResourceName(image.url);
+		if (name) {
+			await deleteResourceFromCloudinary(name);
+		}
 	}
 
 	// Delete Cloudinary Resources

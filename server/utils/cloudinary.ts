@@ -52,3 +52,14 @@ export const uploadImagesToCloudinary = async (imagesToUpload: File[]) => {
 
 	return cloudinaryImages;
 };
+
+export const getResourceName = (resourceUrl: string) => {
+	return resourceUrl.split(".")[resourceUrl.split(".").length - 2].split("/").pop();
+};
+
+export const deleteResourceFromCloudinary = async (resourceName: string, resource_type: string | undefined = "image") => {
+	await connectCloudinary();
+	await cloudinary.uploader.destroy(resourceName, {
+		resource_type,
+	});
+};

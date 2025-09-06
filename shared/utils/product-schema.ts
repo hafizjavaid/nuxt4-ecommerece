@@ -26,7 +26,7 @@ const imageFileSchema = z
 
 const baseFieldsForProductSchema = {
 	name: z.string().min(1, { message: "Product name is required" }),
-	price: z.coerce.number().min(1, { message: "Product price is required" }),
+	price: z.coerce.number().min(13, { message: "Product price is required and minimum should be 13" }),
 	categoryId: z.string().min(1, { message: "Product Category is required" }),
 	colorId: z.string().min(1, { message: "Product Color is required" }),
 	sizeId: z.string().min(1, { message: "Product Size is required" }),
@@ -54,22 +54,12 @@ const serverImageFileSchema = z
 		message: "Please upload a valid image file (JPEG, PNG, or WebP).",
 	});
 
-export const baseFieldsForProductFormSchema = {
-	name: zfd.text(z.string().min(1, { message: "Product name is required" })),
-	price: zfd.numeric(z.number().min(13, { message: "Product price is required" })),
-	categoryId: zfd.text(z.string().min(1, { message: "Product Category is required" })),
-	colorId: zfd.text(z.string().min(1, { message: "Product Color is required" })),
-	sizeId: zfd.text(z.string().min(1, { message: "Product Size is required" })),
-	isFeatured: zfd.checkbox({ trueValue: "true" }).default(false).optional(),
-	isArchived: zfd.checkbox({ trueValue: "true" }).default(false).optional(),
-};
-
 export const productFormSchema = (mode: "create" | "update" = "create") => {
 	const imagesControl = zfd.repeatableOfType(zfd.file(serverImageFileSchema));
 
 	return zfd.formData({
 		name: zfd.text(baseFieldsForProductSchema.name),
-		price: zfd.numeric(z.number().min(13, { message: "Product price is required" })),
+		price: zfd.numeric(z.number().min(13, { message: "Product price is required and minimum should be 13" })),
 		categoryId: zfd.text(baseFieldsForProductSchema.categoryId),
 		colorId: zfd.text(baseFieldsForProductSchema.colorId),
 		sizeId: zfd.text(baseFieldsForProductSchema.sizeId),
