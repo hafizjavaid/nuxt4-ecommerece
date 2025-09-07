@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 export default defineEventHandler(async (event) => {
 	const query = getQuery(event);
 
@@ -6,23 +8,28 @@ export default defineEventHandler(async (event) => {
 	const sizeId = query.sizeId;
 	const isFeatured = query.isFeatured;
 	const isArchived = query.isArchived;
+	const name = query.name;
 
-	const queryParam: any = {};
+	const queryParam: Prisma.ProductWhereInput = {};
 
 	if (categoryId) {
-		queryParam.categoryId = categoryId;
+		queryParam.categoryId = String(categoryId);
 	}
 	if (colorId) {
-		queryParam.colorId = colorId;
+		queryParam.colorId = String(colorId);
 	}
 	if (sizeId) {
-		queryParam.sizeId = sizeId;
+		queryParam.sizeId = String(sizeId);
 	}
 	if (isFeatured) {
 		queryParam.isFeatured = !!isFeatured;
 	}
 	if (isArchived) {
-		queryParam.isArchived = isArchived;
+		queryParam.isArchived = !!isArchived;
+	}
+
+	if (name) {
+		queryParam.name = { contains: String(name).trim(), mode: "insensitive" };
 	}
 
 	return await db.product.findMany({

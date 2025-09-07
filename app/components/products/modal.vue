@@ -191,6 +191,7 @@ const deleteProductImage = async (imageId: string) => {
 					required
 				/>
 			</UFormField>
+
 			<UFormField
 				class="w-full"
 				label="Price"
