@@ -102,7 +102,6 @@
 				<div class="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 					<template v-if="productStatus != 'pending'">
 						<ProductCard
-
 							v-for="product in products"
 							:key="product.id"
 							:product="product"
@@ -133,8 +132,8 @@
 <script setup lang="ts">
 // const { loggedIn, user, session, clear } = useUserSession();
 
-const { data: categories, status } = await useFetch("/api/admin/categories/categories-with-details");
-const { data: products, status: productStatus } = await useFetch("/api/admin/products?isFeatured=true");
+const { data: categories, status } = await useFetch("/api/admin/categories/with-products");
+const { data: products, status: productStatus } = await useFetch<CompleteProdcut[]>("/api/admin/products?isFeatured=true");
 </script>
 
 <style scoped>

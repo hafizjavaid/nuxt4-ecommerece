@@ -145,7 +145,7 @@ const { data: colors, status: colorStatus } = await useFetch("/api/admin/colors"
 
 });
 
-const { data: categories, status: categoyStatus } = await useFetch("/api/admin/categories/categories-with-details", {
+const { data: categories, status: categoyStatus } = await useFetch("/api/admin/categories/with-products", {
 	key: "categories",
 });
 

@@ -1,11 +1,29 @@
 <template>
-	<div class="min-h-screen flex flex-col items-center relative">
+	<div class="min-h-screen relative">
 		<AppNavbar>
 			<template #center>
-				<slot name="nav-center" />
+				<div v-if="status != 'pending' && categories" class="flex items-center gap-x-4">
+					<UButton
+						v-for="category in categories"
+						:key="category.id"
+						variant="ghost"
+						:to="`/products?categoryId=${category.id}`"
+					>
+						{{ category.name }}
+					</UButton>
+				</div>
 			</template>
 			<template #right>
-				<ThemeToggler />
+				<div class="flex items-center gap-2">
+					<ThemeToggler />
+					<UButton
+						icon="i-lucide-shopping-cart"
+						variant="soft"
+						to="/cart"
+					>
+						{{ cartItem ? cartItem.length : 0 }}
+					</UButton>
+				</div>
 			</template>
 		</AppNavbar>
 		<div class="flex flex-1 pt-16 w-full sm:w-auto">
@@ -15,7 +33,18 @@
 </template>
 
 <script setup lang="ts">
+import type { Category } from "@prisma/client";
 
+const { data: categories, status } = await useFetch<Category[]>("/api/admin/categories", {
+	key: "categories",
+	transform: (data) => {
+		return data ? data : [];
+	},
+	lazy: true,
+	server: false,
+});
+
+const { cartItem } = useCart();
 </script>
 
 <style scoped>

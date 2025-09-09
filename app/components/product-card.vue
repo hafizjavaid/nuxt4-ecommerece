@@ -48,7 +48,7 @@
 			</UButton>
 		</template>
 	</UCard>
-	<!-- <ProductModal></ProductModal> -->
+	<ProductModal />
 </template>
 
 <script setup lang="ts">
