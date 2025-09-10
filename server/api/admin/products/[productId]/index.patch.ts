@@ -63,6 +63,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 					],
 				},
 			},
+			stockCount: productData.stockCount,
 
 		},
 	});

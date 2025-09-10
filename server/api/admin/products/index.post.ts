@@ -37,6 +37,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 				},
 			},
 			price: data.price,
+			stockCount: data.stockCount,
 		},
 	});
 });

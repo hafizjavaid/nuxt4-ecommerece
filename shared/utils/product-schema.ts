@@ -32,6 +32,7 @@ const baseFieldsForProductSchema = {
 	sizeId: z.string().min(1, { message: "Product Size is required" }),
 	isFeatured: z.boolean().default(false).optional(),
 	isArchived: z.boolean().default(false).optional(),
+	stockCount: z.coerce.number().optional(),
 };
 
 export const productSchema = (mode: "create" | "update" = "create") => {
@@ -70,6 +71,7 @@ export const productFormSchema = (mode: "create" | "update" = "create") => {
 					message: "Please upload at least one image",
 				})
 			: imagesControl.optional(),
+		stockCount: zfd.numeric(z.number().optional()),
 	});
 };
 

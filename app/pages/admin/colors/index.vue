@@ -30,6 +30,7 @@ import AlertModal from "~/components/alert-modal.vue";
 
 definePageMeta({
 	layout: "admin",
+	middleware: "admin",
 });
 
 const { toggleModalState, colorIdQuery } = useColorsModal();

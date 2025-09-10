@@ -29,7 +29,7 @@ const state = reactive<Partial<ProductSchema>>({
 	images: [],
 	isFeatured: false,
 	isArchived: false,
-
+	stockCount: 10,
 });
 const nuxtApp = useNuxtApp();
 
@@ -49,6 +49,7 @@ watch(currentProduct, (newProduct) => {
 		state.colorId = newProduct.colorId;
 		state.isFeatured = newProduct.isFeatured;
 		state.isArchived = newProduct.isArchived;
+		state.stockCount = newProduct.stockCount;
 		productImages.value = [...newProduct.images];
 	}
 	else {
@@ -60,6 +61,7 @@ watch(currentProduct, (newProduct) => {
 		state.isArchived = false;
 		state.isFeatured = false;
 		state.images = [];
+		state.stockCount = 10;
 		productImages.value = [];
 	}
 	submitError.value = null;
@@ -83,6 +85,8 @@ async function onSubmit(event: FormSubmitEvent<ProductSchema>) {
 		formData.append("sizeId", event.data.sizeId);
 		formData.append("colorId", event.data.colorId);
 		formData.append("name", event.data.name);
+		// @ts-expect-error: We know it's fine to pass number
+		formData.append("stockCount", event.data.stockCount);
 
 		if (event.data.isFeatured) formData.append("isFeatured", "true");
 		if (event.data.isArchived) formData.append("isArchived", "true");
@@ -202,6 +206,16 @@ const deleteProductImage = async (imageId: string) => {
 					v-model="state.price"
 					class="w-full"
 					required
+				/>
+			</UFormField>
+			<UFormField
+				class="w-full"
+				label="Stock Count"
+				name="stockCount"
+			>
+				<UInputNumber
+					v-model="state.stockCount"
+					class="w-full"
 				/>
 			</UFormField>
 			<UFormField

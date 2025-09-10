@@ -2,7 +2,12 @@
 	<div>
 		<div class="flex items-center justify-between">
 			<Heading title="Products" />
-			<u-button icon="lucide:plus" label="Add New" @click="toggleModalState(true)" />
+			<u-button
+				color=""
+				icon="lucide:plus"
+				label="Add New"
+				@click="toggleModalState(true)"
+			/>
 		</div>
 		<div class="flex-1 border border-accented w-full mt-4">
 			<div class="flex px-4 py-3.5 border-b border-accented">
@@ -30,12 +35,14 @@ import ColorCell from "~/components/colors/color-cell.vue";
 
 definePageMeta({
 	layout: "admin",
+	middleware: "admin",
 });
 
 const { toggleModalState, productIdQuery } = useProductsModal();
 
 const UButton = resolveComponent("UButton");
 const UDropdownMenu = resolveComponent("UDropdownMenu");
+const UBadge = resolveComponent("UBadge");
 
 const { data, status } = await useFetch<CompleteProdcut[]>("/api/admin/products", {
 	key: "products",
@@ -46,6 +53,14 @@ const { data, status } = await useFetch<CompleteProdcut[]>("/api/admin/products"
 });
 
 const globalFilter = ref("");
+
+type StatusKey = "inStock" | "warning" | "outOfStock";
+
+function stockStatus(stockCount: number): { key: StatusKey; label: string; color: "success" | "warning" | "error" } {
+	if (stockCount <= 0) return { key: "outOfStock", label: "Out of Stock", color: "error" };
+	if (stockCount < 5) return { key: "warning", label: "Warning", color: "warning" };
+	return { key: "inStock", label: "In Stock", color: "success" };
+}
 
 const columns: TableColumn<CompleteProdcut>[] = [
 	{
@@ -90,6 +105,21 @@ const columns: TableColumn<CompleteProdcut>[] = [
 		accessorKey: "size",
 		header: "Size",
 		cell: ({ row }) => row.original.size.name,
+	},
+	{
+		accessorKey: "stockCount",
+		header: "Stock",
+		cell: ({ row }) => row.original.stockCount,
+	},
+	{
+		accessorKey: "status",
+		header: "Status",
+		accessorFn: row => stockStatus(row.stockCount).key,
+		cell: ({ row }) => {
+			const count = row.original.stockCount ?? 0;
+			const { label, color } = stockStatus(count);
+			return h(UBadge, { class: "capitalize", variant: "subtle", color }, () => label);
+		},
 	},
 	{
 		accessorKey: "price",
