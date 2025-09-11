@@ -7,13 +7,13 @@
 					<div class="lg:col-span-7">
 						<ul>
 							<CartItem
-								v-for="item in cartItem"
+								v-for="item in cartItems"
 								:key="item.id"
 								:product="item"
 								class="mb-2 relative"
 							/>
 						</ul>
-						<p v-if="!cartItem.length">
+						<p v-if="!cartItems.length">
 							No Items added to the cart
 						</p>
 					</div>
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-const { cartItem } = useCart();
+const { cartItems } = useCart();
 </script>
 
 <style scoped></style>

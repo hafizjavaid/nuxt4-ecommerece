@@ -21,7 +21,7 @@
 						variant="soft"
 						to="/cart"
 					>
-						{{ cartItem ? cartItem.length : 0 }}
+						{{ cartItems ? cartItems.length : 0 }}
 					</UButton>
 				</div>
 			</template>
@@ -44,7 +44,7 @@ const { data: categories, status } = await useFetch<Category[]>("/api/admin/cate
 	server: false,
 });
 
-const { cartItem } = useCart();
+const { cartItems } = useCart();
 </script>
 
 <style scoped>

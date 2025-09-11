@@ -16,6 +16,9 @@ export default defineNuxtConfig({
 		cloudinaryCloudName: "",
 		cloudinaryApiKey: "",
 		cloudinaryApiSecret: "",
+		stripeKey: "",
+		stripeSecret: "",
+		stripeWebhookSecret: "",
 		public: {
 			cloudinaryUploadPreset: "",
 		},

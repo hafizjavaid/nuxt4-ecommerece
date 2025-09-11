@@ -38,6 +38,6 @@ export default createSharedComposable(() => {
 		addItem,
 		removeAll,
 		removeItem,
-		cartItem: items,
+		cartItems: items,
 	};
 });

@@ -15,7 +15,7 @@
 		</div>
 		<UButton
 			type="button"
-			:disabled="!cartItem.length"
+			:disabled="!cartItems.length"
 			class="mt-6 text-center"
 			block
 			@click="onCheckout"
@@ -26,10 +26,12 @@
 </template>
 
 <script setup lang="ts">
-const { cartItem } = useCart();
+import type { FetchError } from "ofetch";
+
+const { cartItems, removeAll } = useCart();
 
 const totalPrice = computed(() => {
-	return cartItem.value.reduce((total, item) => {
+	return cartItems.value.reduce((total, item) => {
 		return total + Number(item.price);
 	}, 0);
 });
@@ -37,16 +39,38 @@ const totalPrice = computed(() => {
 const route = useRoute();
 
 const { showToast } = useMessage();
+const checkoutError = ref<null | AppError>(null);
+const isLoading = ref(false);
 
 const onCheckout = async () => {
+	try {
+		isLoading.value = true;
+		checkoutError.value = null;
+		const data = await $fetch("/api/checkout", {
+			method: "POST",
+			body: {
+				productIds: cartItems.value.map(item => item.id),
+			},
+		});
 
+		if (data) {
+			window.location.href = data;
+			removeAll();
+		}
+	}
+	catch (e) {
+		const err = e as FetchError;
+		checkoutError.value = getError(err);
+	}
+	finally {
+		isLoading.value = false;
+	}
 };
 
 onMounted(() => {
 	if (route.query.success) {
 		showToast({
 			title: "Payment Completed",
-
 		});
 	}
 	if (route.query.canceled) {
