@@ -13,7 +13,7 @@ export const sidebarItems: NavigationMenuItem[][] = [[
 	},
 	{
 		label: "Sizes",
-		icon: "lucide:inspection-panel",
+		icon: "lucide:ruler",
 		to: "/admin/sizes",
 	},
 	{
@@ -23,7 +23,12 @@ export const sidebarItems: NavigationMenuItem[][] = [[
 	},
 	{
 		label: "Products",
-		icon: "lucide:inspection-panel",
+		icon: "lucide:cuboid",
 		to: "/admin/products",
+	},
+	{
+		label: "Orders",
+		icon: "lucide:circle-dollar-sign",
+		to: "/admin/orders",
 	},
 ]];
