@@ -1,4 +1,5 @@
 export type GraphData = {
-	name: string;
+	month: string;
 	total: number;
+	// amount: number;
 };

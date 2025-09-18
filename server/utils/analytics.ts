@@ -10,6 +10,10 @@ export const getTotalRevenue = async () => {
 				},
 			},
 		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	});
 
 	const totalRevenue = paidOrders.reduce((total, order) => {
@@ -86,18 +90,18 @@ export const getGraphData = async (): Promise<GraphData[]> => {
 
 	// Converting the grouped data into the format expected by the graph
 	const graphData: GraphData[] = [
-		{ name: "Jan", total: 0 },
-		{ name: "Feb", total: 0 },
-		{ name: "Mar", total: 0 },
-		{ name: "Apr", total: 0 },
-		{ name: "May", total: 0 },
-		{ name: "Jun", total: 0 },
-		{ name: "Jul", total: 0 },
-		{ name: "Aug", total: 0 },
-		{ name: "Sep", total: 0 },
-		{ name: "Oct", total: 0 },
-		{ name: "Nov", total: 0 },
-		{ name: "Dec", total: 0 },
+		{ month: "Jan", total: 0 },
+		{ month: "Feb", total: 0 },
+		{ month: "Mar", total: 0 },
+		{ month: "Apr", total: 0 },
+		{ month: "May", total: 0 },
+		{ month: "Jun", total: 0 },
+		{ month: "Jul", total: 0 },
+		{ month: "Aug", total: 0 },
+		{ month: "Sep", total: 0 },
+		{ month: "Oct", total: 0 },
+		{ month: "Nov", total: 0 },
+		{ month: "Dec", total: 0 },
 	];
 
 	// Filling in the revenue data

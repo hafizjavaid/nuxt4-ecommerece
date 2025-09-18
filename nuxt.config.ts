@@ -7,6 +7,7 @@ export default defineNuxtConfig({
 		"nuxt-auth-utils",
 		"@nuxt/image",
 		"@vueuse/nuxt",
+		"nuxt-charts",
 	],
 	devtools: { enabled: true },
 	css: ["~/assets/css/main.css"],
