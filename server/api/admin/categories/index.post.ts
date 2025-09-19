@@ -7,9 +7,16 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		return sendZodError(event, error as unknown as ZodError);
 	}
 
-	return await db.category.create({
+	const newCategory = await db.category.create({
 		data: {
 			name: data.name,
 		},
 	});
+
+	const cacheStorage = useStorage("cache");
+	const key = "nitro:handlers:_:categories.json";
+	// invalidate cache for categories list
+	await cacheStorage.removeItem(key);
+
+	return newCategory;
 });

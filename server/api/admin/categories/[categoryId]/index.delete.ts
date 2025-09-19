@@ -6,6 +6,7 @@ const categoryParams = z.object({
 });
 
 export default defineAuthenticatedEventHandler(async (event) => {
+	const cacheStorage = useStorage("cache");
 	// parse: throws an exception if invalid
 	// safeParse: returns an object with { success, data, error }
 	const { success, data, error } = await getValidatedRouterParams(event, categoryParams.safeParse);
@@ -24,9 +25,16 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			statusMessage: "Category Not Found",
 		});
 	}
-	return await db.category.delete({
+
+	const deletedCategory = await db.category.delete({
 		where: {
 			id: data.categoryId,
 		},
 	});
+
+	// invalidate cache for categories list
+	const key = "nitro:handlers:_:categories.json";
+	await cacheStorage.removeItem(key);
+
+	return deletedCategory;
 });

@@ -29,7 +29,8 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			statusMessage: "Category Not Found",
 		});
 	}
-	return await db.category.update({
+
+	const updatedCategory = await db.category.update({
 		where: {
 			id: data.categoryId,
 		},
@@ -37,4 +38,9 @@ export default defineAuthenticatedEventHandler(async (event) => {
 			name: categoryData.name,
 		},
 	});
+
+	// invalidate cache for categories list
+	await useStorage("cache").removeItem("categories");
+
+	return updatedCategory;
 });

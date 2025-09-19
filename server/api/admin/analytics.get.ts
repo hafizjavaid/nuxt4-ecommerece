@@ -1,4 +1,4 @@
-export default defineAuthenticatedEventHandler(async () => {
+export default defineCachedAuthenticatedEventHandler(async () => {
 	const totalRevenue = await getTotalRevenue();
 	const salesCount = await getSalesCount();
 	const stockCount = await getStockCount();
@@ -10,4 +10,7 @@ export default defineAuthenticatedEventHandler(async () => {
 		stockCount,
 		graphData,
 	};
+},
+{
+	maxAge: 60 * 5,
 });

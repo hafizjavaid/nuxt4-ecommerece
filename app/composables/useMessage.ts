@@ -21,6 +21,7 @@ export default () => {
 			title: error.statusCode + "",
 			description: error.statusMessage,
 			icon: "lucide:circle-alert",
+			color: "error",
 		});
 	}
 
