@@ -10,5 +10,8 @@ export default defineAuthenticatedEventHandler(async () => {
 				},
 			},
 		},
+		cacheStrategy: {
+			ttl: 60,
+		},
 	});
 });

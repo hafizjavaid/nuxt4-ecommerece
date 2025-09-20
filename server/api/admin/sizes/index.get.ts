@@ -3,5 +3,8 @@ export default defineEventHandler(async () => {
 		orderBy: {
 			createdAt: "desc",
 		},
+		cacheStrategy: {
+			ttl: 60,
+		},
 	});
 });

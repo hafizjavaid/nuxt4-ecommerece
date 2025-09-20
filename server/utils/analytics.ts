@@ -12,7 +12,6 @@ export const getTotalRevenue = async () => {
 		},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
 		},
 	});
 
@@ -48,7 +47,6 @@ export const getStockCount = async () => {
 		},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
 		},
 	});
 	return stockCount._sum.stockCount;
@@ -61,7 +59,6 @@ export const getSalesCount = async () => {
 		},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
 		},
 	});
 
@@ -82,7 +79,6 @@ export const getGraphData = async (): Promise<GraphData[]> => {
 		},
 		cacheStrategy: {
 			ttl: 60,
-			swr: 60,
 		},
 	});
 

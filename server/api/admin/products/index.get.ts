@@ -43,5 +43,8 @@ export default defineEventHandler(async (event) => {
 			size: true,
 		},
 		where: queryParam,
+		cacheStrategy: {
+			ttl: 60,
+		},
 	});
 });

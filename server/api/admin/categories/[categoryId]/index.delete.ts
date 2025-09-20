@@ -31,13 +31,5 @@ export default defineAuthenticatedEventHandler(async (event) => {
 		},
 	});
 
-	const cacheStorage = useStorage("cache");
-	const key = "nitro:handlers:_:categories.json";
-	const hasItem = await cacheStorage.hasItem(key);
-	console.log("hasItem_delete", hasItem);
-	if (hasItem) {
-		await cacheStorage.removeItem(key);
-	}
-
 	return deletedCategory;
 });

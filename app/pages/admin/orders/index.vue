@@ -3,22 +3,36 @@
 		<div class="flex items-center justify-between">
 			<Heading title="Orders" description="Manage your orders" />
 		</div>
-		<div class="flex-1 border border-accented w-full mt-4">
+		<div class="flex-1 border border-accented w-full mt-4 pb-4">
 			<div class="flex px-4 py-3.5 border-b border-accented">
 				<UInput v-model="globalFilter" class="max-w-sm" placeholder="Filter..." />
 			</div>
 			<UTable
+				ref="table"
 				v-model:global-filter="globalFilter"
+				v-model:pagination="pagination"
 				:data="data"
 				:columns="columns"
 				:loading="isLoading"
 				class="flex-1"
+				:pagination-options="{
+					getPaginationRowModel: getPaginationRowModel(),
+				}"
 			/>
+			<div class="flex justify-center border-t border-default pt-4">
+				<UPagination
+					:default-page="(table?.tableApi?.getState().pagination.pageIndex || 0) + 1"
+					:items-per-page="table?.tableApi?.getState().pagination.pageSize"
+					:total="table?.tableApi?.getFilteredRowModel().rows.length"
+					@update:page="(p) => table?.tableApi?.setPageIndex(p - 1)"
+				/>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
+import { getPaginationRowModel } from "@tanstack/vue-table";
 import { resolveComponent } from "vue";
 import type { TableColumn } from "@nuxt/ui";
 import type { CompleteOrder } from "~~/shared/types/order";
@@ -29,9 +43,10 @@ definePageMeta({
 });
 
 const UBadge = resolveComponent("UBadge");
+const table = useTemplateRef("table");
 
 const { data, status } = await useFetch<CompleteOrder[]>("/api/admin/orders", {
-	key: "colors",
+	key: "orders",
 	transform: (orders: CompleteOrder[]) => {
 		return orders
 			? orders
@@ -88,6 +103,11 @@ const columns: TableColumn<CompleteOrder>[] = [
 ];
 
 const isLoading = computed(() => status.value === "pending");
+
+const pagination = ref({
+	pageIndex: 0,
+	pageSize: 5,
+});
 </script>
 
 <style scoped>
