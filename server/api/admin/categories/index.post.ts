@@ -15,8 +15,11 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
 	const cacheStorage = useStorage("cache");
 	const key = "nitro:handlers:_:categories.json";
-	// invalidate cache for categories list
-	await cacheStorage.removeItem(key);
+	const hasItem = await cacheStorage.hasItem(key);
+	console.log("hasItem_post", hasItem);
+	if (hasItem) {
+		await cacheStorage.removeItem(key);
+	}
 
 	return newCategory;
 });

@@ -46,6 +46,10 @@ export const getStockCount = async () => {
 				not: 0,
 			},
 		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
+		},
 	});
 	return stockCount._sum.stockCount;
 };
@@ -54,6 +58,10 @@ export const getSalesCount = async () => {
 	const salesCount = await db.order.count({
 		where: {
 			isPaid: true,
+		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
 		},
 	});
 
@@ -71,6 +79,10 @@ export const getGraphData = async (): Promise<GraphData[]> => {
 					product: true,
 				},
 			},
+		},
+		cacheStrategy: {
+			ttl: 60,
+			swr: 60,
 		},
 	});
 
